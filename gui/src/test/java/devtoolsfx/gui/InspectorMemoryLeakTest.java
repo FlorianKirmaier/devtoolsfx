@@ -69,6 +69,24 @@ public class InspectorMemoryLeakTest {
     }
 
     @Test
+    void inspectorEventSubscriberIsWiredWhileRunning() throws Exception {
+        java.lang.reflect.Field subscriberField = ToolPane.class.getDeclaredField("eventBusSubscriber");
+        subscriberField.setAccessible(true);
+
+        Stages stages = openInspector();
+        ToolPane toolPane = onFx(() -> (ToolPane) stages.tool.getScene().getRoot());
+        if (subscriberField.get(toolPane) == null) {
+            throw new AssertionError(
+                "ToolPane.eventBusSubscriber is null while the inspector is running -- "
+                    + "the inspector receives no scene-graph events.");
+        }
+        onFx(() -> {
+            stages.tool.close();
+            stages.app.close();
+        });
+    }
+
+    @Test
     void closingTheAppViaCloseRequestReleasesEverything() {
         JMemoryBuddy.memoryTest(checker -> {
             Stages stages = openInspector();

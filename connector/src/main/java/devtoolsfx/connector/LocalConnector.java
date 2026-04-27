@@ -51,6 +51,7 @@ public final class LocalConnector implements Connector {
         }
     };
     private final ReadOnlyBooleanWrapper started = new ReadOnlyBooleanWrapper();
+    private final ReadOnlyBooleanWrapper stopped = new ReadOnlyBooleanWrapper();
 
     /**
      * See {@link LocalConnector#(Stage, ConnectorOptions , String)}.
@@ -105,12 +106,18 @@ public final class LocalConnector implements Connector {
         monitors.clear();
         Window.getWindows().removeListener(windowListChangeListener);
         opts.inspectModeProperty().removeListener(inspectModeListener);
+        stopped.set(true);
         LOGGER.log(Level.INFO, "LocalConnector stopped");
     }
 
     @Override
     public ReadOnlyBooleanProperty startedProperty() {
         return started.getReadOnlyProperty();
+    }
+
+    @Override
+    public ReadOnlyBooleanProperty stoppedProperty() {
+        return stopped.getReadOnlyProperty();
     }
 
     @Override

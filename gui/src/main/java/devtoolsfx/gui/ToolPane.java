@@ -109,8 +109,8 @@ public final class ToolPane extends BorderPane {
 
         // Detach everything once the connector stops, so the pane (and the windows
         // it transitively references) can be garbage-collected.
-        connector.startedProperty().subscribe(started -> {
-            if (!started) {
+        connector.stoppedProperty().subscribe(stopped -> {
+            if (stopped) {
                 detachListeners();
             }
         });
